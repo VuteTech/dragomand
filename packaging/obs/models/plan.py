@@ -22,7 +22,8 @@ import time
 from collections import defaultdict
 
 # English names for package summaries; codes follow the Remote Settings
-# records. An unknown code falls back to the code itself.
+# records. A code missing here stops the plan: add its name when Mozilla
+# publishes a new language.
 LANGUAGE_NAMES = {
     "af": "Afrikaans",
     "ar": "Arabic",
@@ -106,6 +107,11 @@ def main():
             continue
         by_language[language].append(s)
 
+    unnamed = sorted(set(by_language) - set(LANGUAGE_NAMES))
+    if unnamed:
+        sys.exit("no English name for " + ", ".join(unnamed)
+                 + "; add it to LANGUAGE_NAMES in " + __file__)
+
     for language in sorted(by_language):
         members = by_language[language]
         if any(s["last_modified"] is None for s in members):
@@ -115,7 +121,7 @@ def main():
         stamp = time.strftime("%Y%m%d", time.gmtime(newest / 1000))
         name = "dragomand-model-" + language.lower()
         pairs = sorted(f"{s['source']}-{s['target']}" for s in members)
-        label = LANGUAGE_NAMES.get(language, language)
+        label = LANGUAGE_NAMES[language]
         print("\t".join([name, label, f"{top}.{stamp}", *pairs]))
 
 

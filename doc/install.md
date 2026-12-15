@@ -18,8 +18,8 @@ for the distributions below. Add the repository once; after that, new
 releases arrive with your normal system updates. Each repository is signed,
 and the commands import its key.
 
-Packages are built for x86-64 on every distribution listed; Fedora 44 and
-openSUSE Leap 16.0 also get 64-bit ARM packages.
+Packages are built for x86-64 on every distribution listed, and for
+64-bit ARM on all of them but openSUSE Slowroll and Arch Linux.
 
 === "openSUSE Tumbleweed"
 
@@ -29,6 +29,9 @@ openSUSE Leap 16.0 also get 64-bit ARM packages.
     sudo zypper install dragomand
     sudo zypper install dragomand-model-bg   # optional: Bulgarian models, see below
     ```
+
+    On 64-bit ARM, use `openSUSE_Factory_ARM` in place of
+    `openSUSE_Tumbleweed` in the first command.
 
     `zypper refresh` asks whether to trust the repository key; answer
     `a` to trust it always.

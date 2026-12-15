@@ -134,7 +134,10 @@ microseconds. Options: `candidates` (as) restricts the answer to these
 languages; without it, the daemon uses the languages of the installed and
 available pairs, which also keeps close relatives apart (Bulgarian and
 Macedonian). Results: `language` (s, absent when the text gives nothing
-to go on), `confidence` (d, 0 to 1) and `reliable` (b).
+to go on), `confidence` (d, 0 to 1) and `reliable` (b). Six of the
+languages Mozilla publishes are not recognized yet: Albanian, Basque,
+Bosnian, Galician, Icelandic and Malay. Text in them reads as a related
+or neighbouring language, so let the user choose the source there.
 
 ### PreparePair
 

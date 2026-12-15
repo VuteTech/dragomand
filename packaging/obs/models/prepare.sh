@@ -35,6 +35,14 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 top="$work/$name-$version"
 
+# One timestamp for everything in the package: the date the version
+# carries (its last component, YYYYMMDD), so the same version always packs
+# to the same bytes. The manifests take it through SOURCE_DATE_EPOCH.
+if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+    SOURCE_DATE_EPOCH="$(date -u -d "${version##*.}" +%s)"
+fi
+export SOURCE_DATE_EPOCH
+
 "$dragomanctl" store install --root "$top/models" "${pairs[@]}"
 rm -f "$top/models/.lock"
 
@@ -67,7 +75,7 @@ cp "$root/engine/vendor/LICENSE" "$top/LICENSE"
 } >"$top/README"
 
 # Reproducible: sorted entries, fixed owner and modes, and one timestamp.
-epoch="${SOURCE_DATE_EPOCH:-$(date +%s)}"
+epoch="$SOURCE_DATE_EPOCH"
 mkdir -p "$out"
 tar --sort=name --owner=0 --group=0 --numeric-owner \
     --mode='u+rwX,go+rX,go-w' --mtime="@$epoch" \

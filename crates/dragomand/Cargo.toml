@@ -8,6 +8,7 @@ description = "Offline machine translation daemon for the desktop (D-Bus, Bergam
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 rust-version.workspace = true
 
 [features]

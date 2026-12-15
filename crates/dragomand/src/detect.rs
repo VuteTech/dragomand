@@ -119,6 +119,20 @@ fn chinese_variant(text: &str) -> &'static str {
     }
 }
 
+/// Uyghur, which the trigram detector does not know: Arabic-script text
+/// that uses the vowel letters Uyghur adds to the script (ې ۈ ۋ ۆ ە).
+/// Arabic, Persian and Urdu use none of them. Returns the share of letters
+/// that are Uyghur-only when there are enough to be sure.
+fn uyghur(text: &str) -> Option<f64> {
+    const UYGHUR_ONLY: [char; 5] = ['\u{06D0}', '\u{06C8}', '\u{06CB}', '\u{06C6}', '\u{06D5}'];
+    let arabic_script = |c: char| ('\u{0600}'..='\u{06FF}').contains(&c) && c.is_alphabetic();
+    let letters = text.chars().filter(|c| c.is_alphabetic()).count();
+    let arabic = text.chars().filter(|&c| arabic_script(c)).count();
+    let marked = text.chars().filter(|c| UYGHUR_ONLY.contains(c)).count();
+    // Mostly Arabic script, and at least two of Uyghur's own letters.
+    (letters > 0 && arabic * 2 > letters && marked >= 2).then(|| marked as f64 / arabic as f64)
+}
+
 /// Detects the language of `text`, restricted to `candidates` (provider
 /// codes) when any are given. Candidates the detector does not know are
 /// ignored; when none of them is known, nothing is detected.
@@ -128,6 +142,16 @@ pub fn detect(text: &str, candidates: &[String]) -> Detection {
         confidence: 0.0,
         reliable: false,
     };
+    let uyghur_allowed = candidates.is_empty() || candidates.iter().any(|c| c == "ug");
+    if uyghur_allowed && let Some(share) = uyghur(text) {
+        // Uyghur letters are frequent: about one letter in four in running
+        // text, so a tenth is already a clear signal.
+        return Detection {
+            language: Some("ug".to_owned()),
+            confidence: (share * 4.0).clamp(0.5, 1.0),
+            reliable: share >= 0.1,
+        };
+    }
     let detector = if candidates.is_empty() {
         Detector::new()
     } else {
@@ -157,9 +181,9 @@ pub fn detect(text: &str, candidates: &[String]) -> Detection {
 mod tests {
     use super::detect;
 
-    /// The languages Mozilla publishes models for (September 2026).
+    /// The languages Mozilla publishes models for (December 2026).
     fn mozilla_languages() -> Vec<String> {
-        "af ar az bg bn bs ca cs da de el en es et eu fa fi fr gl gu he hi hr hu id is it ja kn ko lt lv ml mr ms nb nl pl pt ro ru sk sl sq sr sv ta te th tr uk ur vi zh-Hans zh-Hant"
+        "af ar az be bg bn bs ca cs da de el en es et eu fa fi fr gl gu he hi hr hu id is it ja kn ko lt lv ml mr ms nb nl pl pt ro ru sk sl sq sr sv ta te th tl tr ug uk ur vi zh-Hans zh-Hant"
             .split(' ')
             .map(str::to_owned)
             .collect()
@@ -208,6 +232,47 @@ mod tests {
                 .as_deref(),
             Some("zh-Hant")
         );
+    }
+
+    #[test]
+    fn detects_uyghur_and_leaves_arabic_alone() {
+        let known = mozilla_languages();
+        let uyghur = detect(
+            "ياخشىمۇسىز، بۈگۈن ھاۋا ناھايىتى ياخشى. مەن مەكتەپكە بارىمەن.",
+            &known,
+        );
+        assert_eq!(uyghur.language.as_deref(), Some("ug"));
+        assert!(uyghur.reliable);
+        let arabic = detect("صباح الخير، كيف حالك اليوم؟ الطقس جميل جدا.", &known);
+        assert_eq!(arabic.language.as_deref(), Some("ar"));
+        let persian = detect(
+            "صبح بخیر، امروز حال شما چطور است؟ هوا خیلی خوب است.",
+            &known,
+        );
+        assert_eq!(persian.language.as_deref(), Some("fa"));
+        let urdu = detect("صبح بخیر، آج آپ کیسے ہیں؟ موسم بہت اچھا ہے۔", &known);
+        assert_eq!(urdu.language.as_deref(), Some("ur"));
+        // Not offered when the caller rules it out.
+        let excluded = detect(
+            "ياخشىمۇسىز، بۈگۈن ھاۋا ناھايىتى ياخشى.",
+            &["ar".into(), "fa".into()],
+        );
+        assert_ne!(excluded.language.as_deref(), Some("ug"));
+    }
+
+    #[test]
+    fn detects_the_new_languages() {
+        let known = mozilla_languages();
+        let tagalog = detect(
+            "Magandang umaga po, kumusta kayo ngayong araw? Maganda ang panahon.",
+            &known,
+        );
+        assert_eq!(tagalog.language.as_deref(), Some("tl"));
+        let belarusian = detect(
+            "Добрай раніцы, як у вас справы сёння? Надвор'е цудоўнае.",
+            &known,
+        );
+        assert_eq!(belarusian.language.as_deref(), Some("be"));
     }
 
     #[test]

@@ -97,11 +97,23 @@ impl Manifest {
 }
 
 /// Current time as RFC 3339 UTC, seconds precision, without a time crate.
+/// `SOURCE_DATE_EPOCH` replaces the clock when set, so that packages built
+/// from the same models are byte for byte identical.
 pub fn now_rfc3339() -> String {
-    let secs = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
+    let secs = std::env::var("SOURCE_DATE_EPOCH")
+        .ok()
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .unwrap_or_else(|| {
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0)
+        });
+    rfc3339(secs)
+}
+
+/// `secs` since the Unix epoch as RFC 3339 UTC.
+fn rfc3339(secs: u64) -> String {
     // Civil-from-days (Howard Hinnant's algorithm).
     let days = (secs / 86_400) as i64;
     let rem = secs % 86_400;
@@ -122,6 +134,13 @@ pub fn now_rfc3339() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn formats_rfc3339() {
+        assert_eq!(rfc3339(0), "1970-01-01T00:00:00Z");
+        assert_eq!(rfc3339(1_791_244_800), "2026-10-06T00:00:00Z");
+        assert_eq!(rfc3339(951_825_599), "2000-02-29T11:59:59Z");
+    }
 
     #[test]
     fn roundtrip() {
