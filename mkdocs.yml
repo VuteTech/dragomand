@@ -30,6 +30,7 @@ nav:
   - Home: index.md
   - Install: install.md
   - Integrations: integrations.md
+  - News: news.md
   - About: about.md
   - Documentation:
       - Quick start: quickstart.md
@@ -61,6 +62,7 @@ plugins:
             Home: Начало
             Install: Инсталиране
             Integrations: Интеграции
+            News: Новини
             About: Относно
             Documentation: Документация
             Quick start: Бърз старт
