@@ -79,6 +79,8 @@ follows the language Writer has set on the text. It is its own project,
 [dragoman-libreoffice](https://github.com/VuteTech/dragoman-libreoffice),
 distributed as an `.oxt` file on its GitHub releases.
 
+![The LibreOffice extension's Translate selection dialog in Writer, from English into Bulgarian.](images/libreoffice/libreoffice-translate.png){ .screenshot }
+
 Requirements, download, installation, updates and troubleshooting are
 on the [LibreOffice extension](libreoffice.md) page.
 
@@ -91,6 +93,10 @@ on first use with its progress shown in the editor, and text you edit
 while a translation runs is never overwritten. It is its own project,
 [dragoman-ktexteditor](https://github.com/VuteTech/dragoman-ktexteditor),
 packaged as `dragoman-ktexteditor` in the same repository as Dragomand.
+
+![Translate Selection, its language chooser and Swap Translation Direction in Kate's Tools menu.](images/ktexteditor/kate-tools-menu.png){ .screenshot }
+
+![The Dragoman Translator plugin turned on in Kate's Plugin Manager.](images/ktexteditor/kate-plugin-manager.png){ .screenshot }
 
 Installation, usage and troubleshooting are on the
 [KTextEditor plugin](ktexteditor.md) page.
@@ -126,6 +132,8 @@ The **Offline Translator** widget translates from the Plasma panel or
 the desktop, in a popup. It is its own project,
 [dragoman-plasmoid](https://github.com/VuteTech/dragoman-plasmoid),
 packaged as `dragoman-plasmoid`.
+
+![The Plasma widget open from the panel, translating from English into Bulgarian as you type.](images/plasma-widget/plasma-widget-panel.png){ .screenshot }
 
 Details are on the [Plasma widget](plasma-widget.md) page.
 
