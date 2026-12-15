@@ -4,121 +4,137 @@ title: Инсталиране
 
 # Инсталиране
 
-## От пакет за дистрибуцията
+Dragomand работи на всяка работна среда в Линукс: openSUSE, Fedora,
+Debian, Ubuntu и Arch Linux, на обикновени компютри (x86-64) и на
+64-битов ARM. Изберете системата си и какво искате по-долу и командите
+се променят съответно. Поставете ги в терминал и това е всичко: след
+това няма нищо за настройване или включване.
 
-Всяко издание се изгражда в
-[openSUSE Build Service](https://build.opensuse.org/package/show/home:blago:dragomand/dragomand)
-за дистрибуциите по-долу. Добавете хранилището веднъж; след това новите
-издания пристигат с обичайните обновления на системата. Всяко хранилище
-е подписано и командите внасят ключа му.
+## Инсталиране от пакети {#from-a-distribution-package}
 
-Пакетите са за x86-64 на всяка изброена дистрибуция, а за 64-битов ARM
-на всички освен openSUSE Slowroll и Arch Linux.
+<div class="installer">
+<p class="installer-step">1. Вашата система</p>
+<div class="installer-choices" role="radiogroup" aria-label="1. Вашата система">
+<input type="radio" name="installer-os" id="os-tw" checked><label for="os-tw">openSUSE Tumbleweed</label>
+<input type="radio" name="installer-os" id="os-twarm"><label for="os-twarm">openSUSE Tumbleweed (ARM)</label>
+<input type="radio" name="installer-os" id="os-slowroll"><label for="os-slowroll">openSUSE Slowroll</label>
+<input type="radio" name="installer-os" id="os-leap"><label for="os-leap">openSUSE Leap 16.0</label>
+<input type="radio" name="installer-os" id="os-fedora"><label for="os-fedora">Fedora 44</label>
+<input type="radio" name="installer-os" id="os-deb13"><label for="os-deb13">Debian 13</label>
+<input type="radio" name="installer-os" id="os-debtesting"><label for="os-debtesting">Debian testing</label>
+<input type="radio" name="installer-os" id="os-debunstable"><label for="os-debunstable">Debian unstable</label>
+<input type="radio" name="installer-os" id="os-ubuntu"><label for="os-ubuntu">Ubuntu 26.04</label>
+<input type="radio" name="installer-os" id="os-arch"><label for="os-arch">Arch Linux</label>
+</div>
+<p class="installer-step">2. Какво да се инсталира</p>
+<div class="installer-choices installer-packages">
+<span class="installer-fixed">Dragomand (винаги)</span>
+<input type="checkbox" id="pk-krakoman"><label for="pk-krakoman">Кракоман, приложението за превод</label>
+<input type="checkbox" id="pk-plasmoid"><label for="pk-plasmoid">Джаджа за панела на Plasma</label>
+<input type="checkbox" id="pk-kcm"><label for="pk-kcm">Страница в Системните настройки на KDE</label>
+<input type="checkbox" id="pk-kte"><label for="pk-kte">Приставка за Kate, KWrite и KDevelop</label>
+<input type="checkbox" id="pk-models"><label for="pk-models">Всички езици офлайн (около 3 GB)</label>
+</div>
+<p class="installer-step">3. Копирайте тези команди в терминал</p>
+<pre class="installer-commands"><code><span class="d d-tw">sudo zypper addrepo https://download.opensuse.org/repositories/home:/blago:/dragomand/openSUSE_Tumbleweed/home:blago:dragomand.repo
+sudo zypper refresh
+</span><span class="d d-twarm">sudo zypper addrepo https://download.opensuse.org/repositories/home:/blago:/dragomand/openSUSE_Factory_ARM/home:blago:dragomand.repo
+sudo zypper refresh
+</span><span class="d d-slowroll">sudo zypper addrepo https://download.opensuse.org/repositories/home:/blago:/dragomand/openSUSE_Slowroll/home:blago:dragomand.repo
+sudo zypper refresh
+</span><span class="d d-leap">sudo zypper addrepo https://download.opensuse.org/repositories/home:/blago:/dragomand/16.0/home:blago:dragomand.repo
+sudo zypper refresh
+</span><span class="d d-fedora">sudo dnf config-manager addrepo --from-repofile=https://download.opensuse.org/repositories/home:/blago:/dragomand/Fedora_44/home:blago:dragomand.repo
+</span><span class="d d-deb13">curl -fsSL https://download.opensuse.org/repositories/home:/blago:/dragomand/Debian_13/Release.key \
+  | sudo tee /etc/apt/keyrings/dragomand.asc &gt; /dev/null
+echo 'deb [signed-by=/etc/apt/keyrings/dragomand.asc] https://download.opensuse.org/repositories/home:/blago:/dragomand/Debian_13/ /' \
+  | sudo tee /etc/apt/sources.list.d/dragomand.list
+sudo apt update
+</span><span class="d d-debtesting">curl -fsSL https://download.opensuse.org/repositories/home:/blago:/dragomand/Debian_Testing/Release.key \
+  | sudo tee /etc/apt/keyrings/dragomand.asc &gt; /dev/null
+echo 'deb [signed-by=/etc/apt/keyrings/dragomand.asc] https://download.opensuse.org/repositories/home:/blago:/dragomand/Debian_Testing/ /' \
+  | sudo tee /etc/apt/sources.list.d/dragomand.list
+sudo apt update
+</span><span class="d d-debunstable">curl -fsSL https://download.opensuse.org/repositories/home:/blago:/dragomand/Debian_Unstable/Release.key \
+  | sudo tee /etc/apt/keyrings/dragomand.asc &gt; /dev/null
+echo 'deb [signed-by=/etc/apt/keyrings/dragomand.asc] https://download.opensuse.org/repositories/home:/blago:/dragomand/Debian_Unstable/ /' \
+  | sudo tee /etc/apt/sources.list.d/dragomand.list
+sudo apt update
+</span><span class="d d-ubuntu">curl -fsSL https://download.opensuse.org/repositories/home:/blago:/dragomand/xUbuntu_26.04/Release.key \
+  | sudo tee /etc/apt/keyrings/dragomand.asc &gt; /dev/null
+echo 'deb [signed-by=/etc/apt/keyrings/dragomand.asc] https://download.opensuse.org/repositories/home:/blago:/dragomand/xUbuntu_26.04/ /' \
+  | sudo tee /etc/apt/sources.list.d/dragomand.list
+sudo apt update
+</span><span class="d d-arch">key=$(curl -fsSL https://download.opensuse.org/repositories/home:/blago:/dragomand/Arch/x86_64/home_blago_dragomand_Arch.key)
+fingerprint=$(gpg --quiet --with-colons --import-options show-only --import --fingerprint &lt;&lt;&lt; "$key" \
+  | awk -F: '$1 == "fpr" { print $10; exit }')
+sudo pacman-key --add - &lt;&lt;&lt; "$key"
+sudo pacman-key --lsign-key "$fingerprint"
+printf '\n[home_blago_dragomand_Arch]\nServer = https://download.opensuse.org/repositories/home:/blago:/dragomand/Arch/$arch\n' \
+  | sudo tee -a /etc/pacman.conf
+</span><span class="f f-zypper">sudo zypper install</span><span class="f f-dnf">sudo dnf install</span><span class="f f-apt">sudo apt install</span><span class="f f-pacman">sudo pacman -Syu</span> dragomand<span class="c c-krakoman"> krakoman</span><span class="c c-plasmoid"> dragoman-plasmoid</span><span class="c c-kcm"> dragoman-kcm</span><span class="c c-kte"> dragoman-ktexteditor</span><span class="c c-models"> dragomand-models-all</span></code></pre>
+<p class="f f-zypper installer-note"><code>zypper refresh</code> пита дали да се довери на ключа на хранилището; отговорете с <code>a</code>, за да му се доверява винаги.</p>
+<p class="f f-dnf installer-note"><code>dnf</code> показва отпечатъка на ключа на хранилището при първа употреба и иска потвърждение.</p>
+<p class="f f-apt installer-note">Ако <code>curl</code> липсва, първо го инсталирайте със <code>sudo apt install curl</code>.</p>
+<p class="f f-pacman installer-note"><code>$arch</code> в реда <code>Server</code> се пише буквално: pacman го попълва сам.</p>
+<p class="d d-twarm installer-note">Това е хранилището за Tumbleweed на 64-битов ARM (aarch64).</p>
+</div>
 
-=== "openSUSE Tumbleweed"
+Първата команда добавя хранилището на Dragomand; след това новите
+версии и новите езикови модели пристигат с обичайните обновления на
+системата. Хранилището е подписано и командите внасят ключа му. За да
+добавите приложение по-късно, изпълнете само последната команда с името
+на пакета му.
 
-    ```sh
-    sudo zypper addrepo https://download.opensuse.org/repositories/home:/blago:/dragomand/openSUSE_Tumbleweed/home:blago:dragomand.repo
-    sudo zypper refresh
-    sudo zypper install dragomand
-    sudo zypper install dragomand-model-bg   # по избор: модели за български, вижте по-долу
-    ```
+### Какво може да се инсталира {#desktop-applications}
 
-    На 64-битов ARM използвайте `openSUSE_Factory_ARM` вместо
-    `openSUSE_Tumbleweed` в първата команда.
+| Избор | Пакет | Какво получавате |
+|---|---|---|
+| Dragomand | `dragomand` | Услугата за превод, командата `dragomanctl` и търсенето в KRunner и GNOME Shell. Всички останали пакети се нуждаят от него. |
+| Кракоман | `krakoman` | [Кракоман](krakoman.md), приложение за превод: превод, докато пишете, документи, субтитри и текст от изображения. |
+| Джаджа за панела на Plasma | `dragoman-plasmoid` | [Джаджата за Plasma](plasma-widget.md): малък преводач в панела. |
+| Страница в Системните настройки на KDE | `dragoman-kcm` | [Модулът за Системните настройки](system-settings.md): памет, мрежа и инсталирани езици. |
+| Приставка за Kate, KWrite и KDevelop | `dragoman-ktexteditor` | [Приставката за KTextEditor](ktexteditor.md): превод на избрания текст в редактора. |
+| Всички езици офлайн | `dragomand-models-all` | Всички езикови модели, за компютри без интернет. Вижте [Езикови модели](#language-models). |
 
-    `zypper refresh` пита дали да се довери на ключа на хранилището;
-    отговорете с `a`, за да му се доверява винаги.
+[Разширението за LibreOffice](libreoffice.md) не е пакет: инсталира се
+от управлението на разширения в LibreOffice. Други начини да използвате
+Dragomand, например клавишна комбинация за всяко приложение, са на
+страницата [Интеграции](integrations.md).
 
-=== "openSUSE Slowroll"
+## Опитайте {#nothing-to-enable}
 
-    ```sh
-    sudo zypper addrepo https://download.opensuse.org/repositories/home:/blago:/dragomand/openSUSE_Slowroll/home:blago:dragomand.repo
-    sudo zypper refresh
-    sudo zypper install dragomand
-    sudo zypper install dragomand-model-bg   # по избор: модели за български, вижте по-долу
-    ```
+```sh
+dragomanctl translate -f bg -t en "Добро утро. Как си днес?"
+```
 
-    `zypper refresh` пита дали да се довери на ключа на хранилището;
-    отговорете с `a`, за да му се доверява винаги.
+Първият превод за даден език изтегля модела му от Mozilla, около 40 MB,
+и го проверява. След това всичко работи без интернет. Още примери има в
+[Бърз старт](quickstart.md).
 
-=== "openSUSE Leap 16.0"
+Няма услуга за включване или стартиране. Dragomand стартира сам, когато
+приложение има нужда от него, и спира отново след кратко бездействие.
+`systemctl --user status dragomand.service` го показва само докато
+работи.
 
-    ```sh
-    sudo zypper addrepo https://download.opensuse.org/repositories/home:/blago:/dragomand/16.0/home:blago:dragomand.repo
-    sudo zypper refresh
-    sudo zypper install dragomand
-    sudo zypper install dragomand-model-bg   # по избор: модели за български, вижте по-долу
-    ```
+Моделите се обновяват със системните пакети или когато изпълните
+`dragomanctl update`. За седмична проверка за обновления на моделите
+включете таймера:
 
-    `zypper refresh` пита дали да се довери на ключа на хранилището;
-    отговорете с `a`, за да му се доверява винаги.
+```sh
+systemctl --user enable --now dragomand-update.timer
+```
 
-=== "Fedora 44"
+Полезни команди:
 
-    ```sh
-    sudo dnf config-manager addrepo --from-repofile=https://download.opensuse.org/repositories/home:/blago:/dragomand/Fedora_44/home:blago:dragomand.repo
-    sudo dnf install dragomand
-    sudo dnf install dragomand-model-bg      # по избор: модели за български, вижте по-долу
-    ```
+```sh
+dragomanctl pairs          # инсталирани и налични езикови двойки
+dragomanctl install de-en  # изрично инсталиране на двойка
+dragomanctl status         # състояние на демона, заредени модели, памет
+dragomanctl remove de-en   # премахване на двойка от потребителското хранилище
+```
 
-    При първа употреба `dnf` показва отпечатъка на ключа на хранилището
-    и иска потвърждение.
-
-=== "Debian"
-
-    За Debian 13 (trixie):
-
-    Ако `curl` липсва, първо го инсталирайте със `sudo apt install curl`.
-
-    ```sh
-    curl -fsSL https://download.opensuse.org/repositories/home:/blago:/dragomand/Debian_13/Release.key \
-      | sudo tee /etc/apt/keyrings/dragomand.asc > /dev/null
-    echo 'deb [signed-by=/etc/apt/keyrings/dragomand.asc] https://download.opensuse.org/repositories/home:/blago:/dragomand/Debian_13/ /' \
-      | sudo tee /etc/apt/sources.list.d/dragomand.list
-    sudo apt update
-    sudo apt install dragomand
-    sudo apt install dragomand-model-bg      # по избор: модели за български, вижте по-долу
-    ```
-
-    За Debian testing или unstable заменете `Debian_13` и в двата адреса
-    с `Debian_Testing` или `Debian_Unstable`.
-
-=== "Ubuntu 26.04"
-
-    Ако `curl` липсва, първо го инсталирайте със `sudo apt install curl`.
-
-    ```sh
-    curl -fsSL https://download.opensuse.org/repositories/home:/blago:/dragomand/xUbuntu_26.04/Release.key \
-      | sudo tee /etc/apt/keyrings/dragomand.asc > /dev/null
-    echo 'deb [signed-by=/etc/apt/keyrings/dragomand.asc] https://download.opensuse.org/repositories/home:/blago:/dragomand/xUbuntu_26.04/ /' \
-      | sudo tee /etc/apt/sources.list.d/dragomand.list
-    sudo apt update
-    sudo apt install dragomand
-    sudo apt install dragomand-model-bg      # по избор: модели за български, вижте по-долу
-    ```
-
-=== "Arch Linux"
-
-    Внесете и подпишете локално ключа на хранилището, добавете
-    хранилището в `/etc/pacman.conf` и инсталирайте:
-
-    ```sh
-    key=$(curl -fsSL https://download.opensuse.org/repositories/home:/blago:/dragomand/Arch/x86_64/home_blago_dragomand_Arch.key)
-    fingerprint=$(gpg --quiet --with-colons --import-options show-only --import --fingerprint <<< "$key" \
-      | awk -F: '$1 == "fpr" { print $10; exit }')
-    sudo pacman-key --add - <<< "$key"
-    sudo pacman-key --lsign-key "$fingerprint"
-
-    printf '\n[home_blago_dragomand_Arch]\nServer = https://download.opensuse.org/repositories/home:/blago:/dragomand/Arch/$arch\n' \
-      | sudo tee -a /etc/pacman.conf
-    sudo pacman -Syu dragomand
-    sudo pacman -S dragomand-model-bg        # по избор: модели за български, вижте по-долу
-    ```
-
-    `$arch` в реда `Server` се пише буквално: pacman го попълва сам.
-
-### Езикови модели {#language-models}
+## Езикови модели {#language-models}
 
 Пакетът `dragomand` не съдържа модели: по подразбиране всяка езикова
 двойка се изтегля от Mozilla при първата ѝ употреба, в домашната ви
@@ -133,9 +149,9 @@ title: Инсталиране
 
 За да инсталирате всички езици наведнъж, инсталирайте
 `dragomand-models-all`, мета пакет, който зависи от всички тях (около
-3 GB), със същата команда на пакетния мениджър като по-горе.
+3 GB), или изберете „Всички езици“ по-горе.
 
-#### Налични езици {#available-languages}
+### Налични езици {#available-languages}
 
 Mozilla публикува модели за 57 езика, всеки в двете посоки с
 английския. Пакетите с модели към декември 2026 г.:
@@ -206,30 +222,20 @@ Mozilla публикува модели за 57 езика, всеки в две
 и в хранилищата, когато Mozilla ги пусне; `dragomanctl pairs` показва
 какво може да изтегли вашата инсталация в момента.
 
-Пакетът инсталира активирания през D-Bus демон, конзолния клиент
-`dragomanctl` със завършване за обвивките и страница на ръководството,
-потребителските единици на systemd и регистрациите за KRunner и
-GNOME Shell.
+## Изисквания {#requirements}
 
-## Първа употреба
+- Линукс със сесийна шина D-Bus (всяка съвременна работна среда има).
+- x86-64 или 64-битов ARM. Пакетите са за базовото ниво x86-64-v2;
+  двигателят разпознава AVX2 и AVX-512 по време на работа, така че
+  пакетите остават бързи на по-нови процесори.
+- Около 40 MB диск за всяка инсталирана езикова двойка.
+- Около 260 MiB памет за всяка заредена двойка. Паметта по подразбиране
+  е 512 MiB, достатъчно за две заредени двойки.
 
-```sh
-dragomanctl translate -f bg -t en "Добро утро"
-```
-
-Първото извикване за дадена езикова двойка изтегля модела ѝ от Mozilla
-в `~/.local/share/dragomand/models`, проверява SHA-256 на всеки файл,
-зарежда го и превежда. Всичко след това работи офлайн.
-
-Полезни команди:
-
-```sh
-dragomanctl pairs          # инсталирани и налични езикови двойки
-dragomanctl install de-en  # изрично инсталиране на двойка
-dragomanctl status         # състояние на демона, заредени модели, памет
-dragomanctl update         # изрична проверка за обновления (мрежа)
-dragomanctl remove de-en   # премахване на двойка от потребителското хранилище
-```
+Пакетите се изграждат в
+[openSUSE Build Service](https://build.opensuse.org/package/show/home:blago:dragomand/dragomand),
+за 64-битов ARM на всички дистрибуции без openSUSE Slowroll и Arch
+Linux.
 
 ## От изходен код
 
@@ -255,25 +261,3 @@ Rust 1.89 или по-нов. Бележките за пакетиращите �
 изданието. За да изградите пакета за Arch от копие на хранилището вместо
 от хранилището за пакети, вижте коментара в началото на
 `packaging/obs/PKGBUILD`.
-
-## Поведение офлайн
-
-- Моделите се инсталират в потребителското ви хранилище; пакети с
-  модели от дистрибуцията могат вместо това да запълнят системно
-  хранилище само за четене.
-- При инсталиран използваем модел демонът изобщо не докосва мрежата.
-  Проверки за обновления стават само чрез `dragomanctl update` или
-  незадължителния седмичен таймер:
-  `systemctl --user enable dragomand-update.timer`.
-
-## Приложения за работната среда {#desktop-applications}
-
-Графичните клиенти са отделни пакети в същото хранилище като Dragomand,
-така че демонът никога не изисква зависимости от KDE:
-
-| Пакет | Какво е |
-|---|---|
-| `krakoman` | [Кракоман](krakoman.md), графичният преводач |
-| `dragoman-kcm` | [Модулът за Системните настройки на KDE](system-settings.md) |
-| `dragoman-plasmoid` | [Джаджата за Plasma](plasma-widget.md) |
-| `dragoman-ktexteditor` | [Приставката за KTextEditor](ktexteditor.md) за Kate, KWrite и KDevelop |

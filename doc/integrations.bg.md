@@ -44,6 +44,8 @@ Dragomand е услуга; това са клиентите, които се д�
 в диалогов прозорец или размяна на посоката. Форматираният текст,
 връзки и форматиране, оцелява при превода.
 
+![Прозорецът „Translate selection“ на разширението за LibreOffice в Writer, от английски на български.](images/libreoffice/libreoffice-translate.png){ .screenshot }
+
 Изискванията, изтеглянето, инсталирането, обновяването и решаването на
 проблеми са описани на страницата
 [Разширение за LibreOffice](libreoffice.md).
@@ -58,6 +60,10 @@ KDevelop. В менюто „Инструменти“ се появява пр�
 никога не се презаписва. Пакетът е `dragoman-ktexteditor`, в същото
 хранилище като Dragomand.
 
+![„Translate Selection“, изборът на езици и „Swap Translation Direction“ в менюто „Tools“ на Kate.](images/ktexteditor/kate-tools-menu.png){ .screenshot }
+
+![Приставката „Dragoman Translator“, включена в управлението на приставки на Kate.](images/ktexteditor/kate-plugin-manager.png){ .screenshot }
+
 Инсталирането, употребата и решаването на проблеми са описани на
 страницата [Приставка за KTextEditor](ktexteditor.md).
 
@@ -71,6 +77,8 @@ KDevelop. В менюто „Инструменти“ се появява пр�
 приложение. Разработва се като отделен проект,
 [Krakoman](https://github.com/VuteTech/krakoman), пакетът е `krakoman`.
 
+![Прозорецът на Кракоман, готов за превод от български на английски.](images/krakoman/krakoman-window.png){ .screenshot }
+
 Инсталирането, употребата и решаването на проблеми са описани на
 страницата [Кракоман](krakoman.md).
 
@@ -83,6 +91,8 @@ KDevelop. В менюто „Инструменти“ се появява пр�
 [dragoman-kcm](https://github.com/VuteTech/dragoman-kcm), пакетът е
 `dragoman-kcm`.
 
+![Страницата „Офлайн превод“ в Системните настройки на KDE: памет, мрежа и инсталираните езикови модели.](images/system-settings/system-settings-integrations.png){ .screenshot }
+
 Подробности има на страницата
 [Модул за Системните настройки на KDE](system-settings.md).
 
@@ -92,6 +102,8 @@ KDevelop. В менюто „Инструменти“ се появява пр�
 работния плот, в изскачащ прозорец. Разработва се като отделен проект,
 [dragoman-plasmoid](https://github.com/VuteTech/dragoman-plasmoid),
 пакетът е `dragoman-plasmoid`.
+
+![Джаджата за Plasma, отворена от панела, превежда от английски на български, докато пишете.](images/plasma-widget/plasma-widget-panel.png){ .screenshot }
 
 Подробности има на страницата [Джаджа за Plasma](plasma-widget.md).
 
