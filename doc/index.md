@@ -3,56 +3,71 @@ title: Dragomand
 framed: true
 ---
 
-**Dragomand** is a per-user Linux daemon that gives desktop applications
-fully offline machine translation over D-Bus. It runs Mozilla's
-Bergamot/Marian translation models locally, the ones behind Firefox
-Translations, and manages which models are installed and which stay
-loaded in memory.
+**Translate text on your Linux desktop, without sending it anywhere.**
+{ .lead }
+
+Dragomand brings offline machine translation to the apps you already
+use: your editor, your office suite, your desktop search and a
+translator app of its own. It runs Mozilla's translation models, the
+ones behind Firefox Translations, on your own computer. Your text
+never leaves it, and it works without an internet connection.
+
+![Krakoman translating Bulgarian into English, in tabs.](images/krakoman/krakoman-translate.png){ .screenshot }
+
+**New:** Dragomand 0.3.0 adds Belarusian, Tagalog and Uyghur and
+updates models every week. [Read the announcement](news.md).
+
+## Translate where you work
+
+- **[Krakoman](krakoman.md)**, a translator app: translation as you
+  type, documents and subtitles, text from images and the screen.
+- **Any application**: select text and press a shortcut, or translate
+  the clipboard. See [Integrations](integrations.md#selection).
+- **[LibreOffice Writer](libreoffice.md)** and
+  **[Kate, KWrite and KDevelop](ktexteditor.md)**: translate the
+  selection in place, formatting kept.
+- **KRunner and GNOME Shell search**: type a phrase, get the
+  translation. See [Integrations](integrations.md#krunner).
+- **The [Plasma widget](plasma-widget.md)** in your panel, and the
+  **[command line](cli.md)** for scripts.
+
+## Why Dragomand
+
+- **Private.** Translation runs on your computer. The network is used
+  only to download language models.
+- **57 languages.** Every language Mozilla publishes, to and from
+  English; Dragomand translates between two other languages through
+  English. See the [full list](install.md#available-languages).
+- **Good quality.** These are the same models Firefox uses, and they
+  keep improving. New and updated models arrive with your normal
+  system updates.
+- **Light.** It starts when an app needs it, loads each language once
+  for all apps, and stops again when you are done.
+- **Free software.** GPL-3.0, developed in the open on
+  [GitHub](https://github.com/VuteTech/dragomand).
+
+## Get started
+
+Packages are ready for openSUSE, Fedora, Debian, Ubuntu and Arch Linux,
+on x86-64 and on 64-bit ARM. Follow the [install page](install.md) for
+your distribution, then try it:
 
 ```sh
 $ dragomanctl translate -f bg -t en "Добро утро. Как си днес?"
 Good morning. How are you today?
 ```
 
-The first call downloads the model from Mozilla (verified by SHA-256)
-and starts the daemon through D-Bus activation. Everything afterwards is
-fully offline, and the daemon exits again when idle.
+The first time, Dragomand downloads the language model it needs;
+after that, everything works offline.
 
-## The Daemon
+## For developers
 
-The existing Linux options are either standalone applications or
-translation tied to a single host such as Firefox. Dragomand is one
-shared service instead:
+Dragomand is a shared service on the D-Bus session bus,
+`dev.l10n_bg.dragomand.Translator1`. Any application can translate
+short text or whole documents, detect the language and manage models
+through it, without bundling an engine or its own copy of the models.
+See the [D-Bus API](dbus-api.md) and the
+[Qt client library](libdragoman-qt.md).
 
-- **One API for every app.** Editors, browsers, clipboard tools,
-  KRunner, GNOME Shell, LibreOffice and accessibility software all call
-  the same D-Bus interface: `dev.l10n_bg.dragomand.Translator1`.
-- **One copy of every model.** The Bergamot engine keeps models in
-  private memory, so every application embedding it would pay for its
-  own copy. A shared daemon loads each model once.
-- **Current models.** Models come from Firefox Remote Settings, exactly
-  what Firefox Translations installs, in every language pair Mozilla
-  publishes.
-- **Private by design.** Text never leaves the machine. The network is
-  used only to download models, and updates are checked only when you
-  ask.
-- **No idle cost.** The daemon is D-Bus activated and exits after an
-  idle period; nothing runs permanently.
-
-## Currently implemented
-
-Version 0.2.0: the daemon with D-Bus API v1, including whole documents,
-language detection, sentence alignment, model quality and live settings;
-the `dragomanctl` command-line client, install-on-demand model
-downloads, LRU keep-warm with memory-pressure eviction, KRunner and
-GNOME Shell search integration, a LibreOffice extension and a
-KTextEditor (Kate) plugin. For KDE there are also
-[Krakoman](krakoman.md), a graphical translator, a
-[KDE System Settings module](system-settings.md) and a
-[Plasma widget](plasma-widget.md).
-Bulgarian and English form the first pair working end to end; every
-pair Mozilla publishes is in scope.
-
-Get started: [Install](install.md) &middot;
-[Integrations](integrations.md) &middot;
-[Documentation](quickstart.md)
+[Install](install.md) &middot; [Integrations](integrations.md) &middot;
+[Documentation](quickstart.md) &middot; [News](news.md)
