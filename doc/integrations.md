@@ -104,6 +104,8 @@ history and phrasebook; a tray icon and a global shortcut that
 translates the selected text in any application. It is its own project,
 [Krakoman](https://github.com/VuteTech/krakoman), packaged as `krakoman`.
 
+![The Krakoman window, ready to translate from Bulgarian into English.](images/krakoman/krakoman-window.png){ .screenshot }
+
 Installation, usage and troubleshooting are on the
 [Krakoman](krakoman.md) page.
 
