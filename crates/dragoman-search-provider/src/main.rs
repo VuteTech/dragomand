@@ -16,7 +16,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use dragoman_client::{Translator1Proxy, call_with_request, response_code, result_key};
-use zbus::zvariant::{OwnedValue, Value};
+use zbus::{OwnedVariant, Variant};
 
 pub const BUS_NAME: &str = "dev.l10n_bg.dragomand.SearchProvider";
 pub const OBJECT_PATH: &str = "/dev/l10n_bg/dragomand/SearchProvider";
@@ -61,7 +61,7 @@ impl Provider {
                 let (source, target, text) = (source.clone(), target.clone(), text.clone());
                 async move {
                     let mut options = HashMap::new();
-                    options.insert("handle_token", Value::from(token));
+                    options.insert("handle_token", Variant::from(token));
                     proxy.translate(&source, &target, vec![text], options).await
                 }
             })
@@ -111,14 +111,17 @@ impl Provider {
     }
 
     #[zbus(name = "GetResultMetas")]
-    async fn get_result_metas(&self, identifiers: Vec<String>) -> Vec<HashMap<String, OwnedValue>> {
+    async fn get_result_metas(
+        &self,
+        identifiers: Vec<String>,
+    ) -> Vec<HashMap<String, OwnedVariant>> {
         identifiers
             .iter()
             .map(|id| {
                 let (source, target, translation) = split_id(id);
                 let mut meta = HashMap::new();
                 let mut put = |key: &str, value: &str| {
-                    if let Ok(value) = OwnedValue::try_from(Value::from(value)) {
+                    if let Ok(value) = OwnedVariant::try_from(Variant::from(value)) {
                         meta.insert(key.to_owned(), value);
                     }
                 };

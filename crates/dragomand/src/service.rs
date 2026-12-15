@@ -23,7 +23,7 @@ use dragoman_models::{FileType, Origin, Stores};
 use zbus::message::Header;
 use zbus::names::OwnedUniqueName;
 use zbus::object_server::SignalEmitter;
-use zbus::zvariant::{ObjectPath, OwnedFd, OwnedObjectPath, OwnedValue, Value};
+use zbus::{ObjectPath, OwnedFd, OwnedObjectPath, OwnedVariant, Variant};
 
 use crate::backend::BackendKind;
 use crate::config::Config;
@@ -142,7 +142,7 @@ fn sender_of(header: &Header<'_>) -> Result<OwnedUniqueName> {
         .ok_or_else(|| Error::InvalidArgument("message has no sender".into()))
 }
 
-fn opt_str(options: &HashMap<String, OwnedValue>, key: &str) -> Result<Option<String>> {
+fn opt_str(options: &HashMap<String, OwnedVariant>, key: &str) -> Result<Option<String>> {
     match options.get(key) {
         None => Ok(None),
         Some(value) => match value.downcast_ref::<&str>() {
@@ -154,7 +154,7 @@ fn opt_str(options: &HashMap<String, OwnedValue>, key: &str) -> Result<Option<St
     }
 }
 
-fn opt_bool(options: &HashMap<String, OwnedValue>, key: &str, default: bool) -> Result<bool> {
+fn opt_bool(options: &HashMap<String, OwnedVariant>, key: &str, default: bool) -> Result<bool> {
     match options.get(key) {
         None => Ok(default),
         Some(value) => value
@@ -163,15 +163,15 @@ fn opt_bool(options: &HashMap<String, OwnedValue>, key: &str, default: bool) -> 
     }
 }
 
-fn token_from(options: &HashMap<String, OwnedValue>) -> Result<String> {
+fn token_from(options: &HashMap<String, OwnedVariant>) -> Result<String> {
     Ok(opt_str(options, "handle_token")?.unwrap_or_else(dragoman_client::new_handle_token))
 }
 
-fn value(v: impl Into<Value<'static>>) -> OwnedValue {
-    OwnedValue::try_from(v.into()).expect("no fds in our values")
+fn value(v: impl Into<Variant<'static>>) -> OwnedVariant {
+    OwnedVariant::try_from(v.into()).expect("no fds in our values")
 }
 
-fn opt_strings(options: &HashMap<String, OwnedValue>, key: &str) -> Result<Vec<String>> {
+fn opt_strings(options: &HashMap<String, OwnedVariant>, key: &str) -> Result<Vec<String>> {
     match options.get(key) {
         None => Ok(Vec::new()),
         Some(v) => Vec::<String>::try_from(
@@ -182,7 +182,7 @@ fn opt_strings(options: &HashMap<String, OwnedValue>, key: &str) -> Result<Vec<S
     }
 }
 
-fn priority_from(options: &HashMap<String, OwnedValue>, default: Priority) -> Result<Priority> {
+fn priority_from(options: &HashMap<String, OwnedVariant>, default: Priority) -> Result<Priority> {
     match opt_str(options, "priority")?.as_deref() {
         None => Ok(default),
         Some("interactive") => Ok(Priority::Interactive),
@@ -292,7 +292,7 @@ fn write_document(fd: std::os::fd::OwnedFd, text: &str) -> std::result::Result<(
 
 /// Quality metadata for a model file (by its sha256) into a pair row.
 fn annotate(
-    row: &mut HashMap<String, OwnedValue>,
+    row: &mut HashMap<String, OwnedVariant>,
     registry: Option<&Registry>,
     model_sha256: Option<&str>,
 ) {
@@ -310,7 +310,7 @@ fn annotate(
 #[zbus::interface(name = "dev.l10n_bg.dragomand.Translator1")]
 impl Translator {
     /// Installed and cached-available pairs with their state.
-    async fn list_language_pairs(&self) -> Result<Vec<HashMap<String, OwnedValue>>> {
+    async fn list_language_pairs(&self) -> Result<Vec<HashMap<String, OwnedVariant>>> {
         self.state.activity.touch();
         let state = &self.state;
         let mut problems = Vec::new();
@@ -321,7 +321,7 @@ impl Translator {
         let available = state.provider.available_cached();
         let registry = state.registry.cached();
 
-        let mut rows: HashMap<String, HashMap<String, OwnedValue>> = HashMap::new();
+        let mut rows: HashMap<String, HashMap<String, OwnedVariant>> = HashMap::new();
         for (pair, versions) in &installed {
             let best = &versions[0];
             let mut row = HashMap::new();
@@ -364,10 +364,10 @@ impl Translator {
                     "available_version".into(),
                     value(set.version.as_str().to_owned()),
                 );
-                if !row.contains_key("architecture") {
-                    if let Some(architecture) = &set.architecture {
-                        row.insert("architecture".into(), value(architecture.clone()));
-                    }
+                if !row.contains_key("architecture")
+                    && let Some(architecture) = &set.architecture
+                {
+                    row.insert("architecture".into(), value(architecture.clone()));
                 }
                 // Not installed: describe the model an install would fetch.
                 if !row.contains_key("installed_version") {
@@ -389,7 +389,7 @@ impl Translator {
         &self,
         source: String,
         target: String,
-        options: HashMap<String, OwnedValue>,
+        options: HashMap<String, OwnedVariant>,
         #[zbus(header)] header: Header<'_>,
         #[zbus(connection)] connection: &zbus::Connection,
     ) -> Result<OwnedObjectPath> {
@@ -482,7 +482,7 @@ impl Translator {
         source: String,
         target: String,
         segments: Vec<String>,
-        options: HashMap<String, OwnedValue>,
+        options: HashMap<String, OwnedVariant>,
         #[zbus(header)] header: Header<'_>,
         #[zbus(connection)] connection: &zbus::Connection,
     ) -> Result<OwnedObjectPath> {
@@ -556,7 +556,7 @@ impl Translator {
         target: String,
         input: OwnedFd,
         output: OwnedFd,
-        options: HashMap<String, OwnedValue>,
+        options: HashMap<String, OwnedVariant>,
         #[zbus(header)] header: Header<'_>,
         #[zbus(connection)] connection: &zbus::Connection,
     ) -> Result<OwnedObjectPath> {
@@ -653,8 +653,8 @@ impl Translator {
     async fn detect_language(
         &self,
         text: String,
-        options: HashMap<String, OwnedValue>,
-    ) -> Result<HashMap<String, OwnedValue>> {
+        options: HashMap<String, OwnedVariant>,
+    ) -> Result<HashMap<String, OwnedVariant>> {
         self.state.activity.touch();
         let mut candidates = opt_strings(&options, "candidates")?;
         if candidates.is_empty() {
@@ -681,7 +681,7 @@ impl Translator {
         &self,
         source: String,
         target: String,
-        options: HashMap<String, OwnedValue>,
+        options: HashMap<String, OwnedVariant>,
         #[zbus(header)] header: Header<'_>,
         #[zbus(connection)] connection: &zbus::Connection,
     ) -> Result<OwnedObjectPath> {
@@ -751,7 +751,7 @@ impl Translator {
     /// Refresh the record cache and report available updates.
     async fn check_for_updates(
         &self,
-        options: HashMap<String, OwnedValue>,
+        options: HashMap<String, OwnedVariant>,
         #[zbus(header)] header: Header<'_>,
         #[zbus(connection)] connection: &zbus::Connection,
     ) -> Result<OwnedObjectPath> {
@@ -791,7 +791,7 @@ impl Translator {
     /// The configuration: memory_budget_mb (t), keep_warm (u),
     /// keep_warm_seconds (t), idle_exit_seconds (t), network (b),
     /// allow_prerelease (b).
-    async fn get_config(&self) -> HashMap<String, OwnedValue> {
+    async fn get_config(&self) -> HashMap<String, OwnedVariant> {
         self.state.activity.touch();
         self.state.config().to_values()
     }
@@ -801,7 +801,7 @@ impl Translator {
     /// changes nothing. Emits ConfigChanged.
     async fn set_config(
         &self,
-        changes: HashMap<String, OwnedValue>,
+        changes: HashMap<String, OwnedVariant>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<()> {
         self.state.activity.touch();
@@ -829,11 +829,11 @@ impl Translator {
     #[zbus(signal)]
     async fn config_changed(
         emitter: &SignalEmitter<'_>,
-        config: HashMap<String, OwnedValue>,
+        config: HashMap<String, OwnedVariant>,
     ) -> zbus::Result<()>;
 
     /// Liveness data: loaded routes, queue length, memory use.
-    async fn get_status(&self) -> HashMap<String, OwnedValue> {
+    async fn get_status(&self) -> HashMap<String, OwnedVariant> {
         self.state.activity.touch();
         let (loaded, queued, model_cost_mb) = self.state.workers.status().await;
         let mut status = HashMap::new();

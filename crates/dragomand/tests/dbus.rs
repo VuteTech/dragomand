@@ -22,7 +22,7 @@ use dragoman_models::manifest::{Manifest, ManifestFile, SCHEMA_VERSION, now_rfc3
 use dragomand::backend::BackendKind;
 use dragomand::{Daemon, DaemonOptions, launch};
 use futures_util::StreamExt;
-use zbus::zvariant::Value;
+use zbus::Variant;
 
 struct PrivateBus {
     child: Child,
@@ -145,7 +145,6 @@ async fn setup(pairs: &[&str], fake: FakeConfig) -> Option<TestSetup> {
     .expect("daemon launches");
 
     let client = zbus::connection::Builder::address(bus.address.as_str())
-        .unwrap()
         .build()
         .await
         .expect("client connects");
@@ -157,7 +156,7 @@ async fn setup(pairs: &[&str], fake: FakeConfig) -> Option<TestSetup> {
     })
 }
 
-fn translations_of(results: &HashMap<String, zbus::zvariant::OwnedValue>) -> Vec<String> {
+fn translations_of(results: &HashMap<String, zbus::OwnedVariant>) -> Vec<String> {
     let value = results
         .get(result_key::TRANSLATIONS)
         .expect("translations present");
@@ -175,7 +174,7 @@ async fn translate_direct() {
         let proxy = proxy.clone();
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             proxy
                 .translate("bg", "en", vec!["добро утро".into()], options)
                 .await
@@ -203,7 +202,7 @@ async fn translate_pivots_through_english() {
         let proxy = proxy.clone();
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             proxy
                 .translate("bg", "de", vec!["здравей".into()], options)
                 .await
@@ -290,7 +289,7 @@ async fn cancel_answers_with_cancelled_code() {
             let proxy = first_proxy.clone();
             async move {
                 let mut options = HashMap::new();
-                options.insert("handle_token", Value::from(token));
+                options.insert("handle_token", Variant::from(token));
                 proxy.translate("bg", "en", vec!["a".into()], options).await
             }
         })
@@ -303,14 +302,13 @@ async fn cancel_answers_with_cancelled_code() {
     let path = request_path(sender.as_str(), &token).unwrap();
     let request = Request1Proxy::builder(&setup.client)
         .path(path.clone())
-        .unwrap()
         .build()
         .await
         .unwrap();
     let mut responses = request.receive_response().await.unwrap();
 
     let mut options = HashMap::new();
-    options.insert("handle_token", Value::from(token.as_str()));
+    options.insert("handle_token", Variant::from(token.as_str()));
     let returned = proxy
         .translate("bg", "en", vec!["b".into()], options)
         .await
@@ -345,8 +343,8 @@ async fn interactive_overtakes_batch() {
             let segments = batch_segments.clone();
             async move {
                 let mut options = HashMap::new();
-                options.insert("handle_token", Value::from(token));
-                options.insert("priority", Value::from("batch"));
+                options.insert("handle_token", Variant::from(token));
+                options.insert("priority", Variant::from("batch"));
                 proxy.translate("bg", "en", segments, options).await
             }
         })
@@ -361,7 +359,7 @@ async fn interactive_overtakes_batch() {
         let proxy = proxy.clone();
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             proxy
                 .translate("bg", "en", vec!["quick".into()], options)
                 .await
@@ -393,14 +391,13 @@ async fn client_disconnect_cancels_its_requests() {
 
     // A second client queues work, then vanishes.
     let other = zbus::connection::Builder::address(setup._bus.address.as_str())
-        .unwrap()
         .build()
         .await
         .unwrap();
     let other_proxy = Translator1Proxy::new(&other).await.unwrap();
     for i in 0..4 {
         let mut options = HashMap::new();
-        options.insert("handle_token", Value::from(format!("gone_{i}")));
+        options.insert("handle_token", Variant::from(format!("gone_{i}")));
         other_proxy
             .translate("bg", "en", vec![format!("x{i}")], options)
             .await
@@ -456,7 +453,7 @@ async fn status_and_version() {
         let proxy = proxy.clone();
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             proxy.translate("bg", "en", vec!["x".into()], options).await
         }
     })
@@ -478,7 +475,7 @@ async fn remove_pair_unloads_and_deletes() {
         let proxy = proxy.clone();
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             proxy.translate("bg", "en", vec!["x".into()], options).await
         }
     })
@@ -510,9 +507,7 @@ async fn introspection_matches_the_contract() {
     // Main object.
     let introspectable = zbus::fdo::IntrospectableProxy::builder(&setup.client)
         .destination(names::BUS_NAME)
-        .unwrap()
         .path(names::OBJECT_PATH)
-        .unwrap()
         .build()
         .await
         .unwrap();
@@ -523,16 +518,14 @@ async fn introspection_matches_the_contract() {
     let sender = setup.client.unique_name().unwrap();
     let path = request_path(sender.as_str(), &token).unwrap();
     let mut options = HashMap::new();
-    options.insert("handle_token", Value::from(token.as_str()));
+    options.insert("handle_token", Variant::from(token.as_str()));
     proxy
         .translate("bg", "en", vec!["x".into()], options)
         .await
         .unwrap();
     let introspectable = zbus::fdo::IntrospectableProxy::builder(&setup.client)
         .destination(names::BUS_NAME)
-        .unwrap()
         .path(path)
-        .unwrap()
         .build()
         .await
         .unwrap();
@@ -616,8 +609,8 @@ async fn translate_reports_sentences() {
         let proxy = proxy.clone();
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
-            options.insert("sentences", Value::from(true));
+            options.insert("handle_token", Variant::from(token));
+            options.insert("sentences", Variant::from(true));
             proxy
                 .translate("bg", "en", vec!["Едно. Две!".into(), "три".into()], options)
                 .await
@@ -643,7 +636,7 @@ async fn translate_reports_sentences() {
         let proxy = proxy.clone();
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             proxy
                 .translate("bg", "en", vec!["Едно.".into()], options)
                 .await
@@ -677,7 +670,7 @@ async fn translate_fd_translates_documents() {
         let output = &output;
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             proxy
                 .translate_fd(
                     "bg",
@@ -726,7 +719,7 @@ async fn translate_fd_rejects_bad_input() {
         let output = &output;
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             proxy
                 .translate_fd(
                     "bg",
@@ -771,7 +764,7 @@ async fn detect_language_prefers_known_languages() {
     assert!((0.0..=1.0).contains(&confidence));
 
     let mut options = HashMap::new();
-    options.insert("candidates", Value::from(vec!["ru", "uk"]));
+    options.insert("candidates", Variant::from(vec!["ru", "uk"]));
     let results = proxy.detect_language(text, options).await.unwrap();
     let language = results
         .get("language")
@@ -820,8 +813,8 @@ async fn config_round_trip() {
 
     let mut changed = proxy.receive_config_changed().await.unwrap();
     let mut changes = HashMap::new();
-    changes.insert("memory_budget_mb", Value::from(300u32));
-    changes.insert("network", Value::from(false));
+    changes.insert("memory_budget_mb", Variant::from(300u32));
+    changes.insert("network", Variant::from(false));
     proxy.set_config(changes).await.unwrap();
 
     let signal = tokio::time::timeout(Duration::from_secs(5), changed.next())
@@ -867,8 +860,8 @@ async fn config_round_trip() {
 
     // All or nothing.
     let mut changes = HashMap::new();
-    changes.insert("keep_warm", Value::from(4u32));
-    changes.insert("memory_budget_mb", Value::from(1u32));
+    changes.insert("keep_warm", Variant::from(4u32));
+    changes.insert("memory_budget_mb", Variant::from(1u32));
     let error = proxy.set_config(changes).await.unwrap_err();
     assert!(error.to_string().contains("InvalidArgument"), "{error}");
     let config = proxy.get_config().await.unwrap();

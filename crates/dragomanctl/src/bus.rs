@@ -12,7 +12,7 @@ use dragoman_client::{
     Request1Proxy, Translator1Proxy, call_with_request, response_code, result_key,
 };
 use futures_util::StreamExt;
-use zbus::zvariant::{OwnedValue, Value};
+use zbus::{OwnedVariant, Variant};
 
 pub type Fail = String;
 
@@ -33,14 +33,14 @@ fn error_name(error: &zbus::Error) -> Option<&str> {
     }
 }
 
-fn response_error(results: &HashMap<String, OwnedValue>, fallback: &str) -> Fail {
+fn response_error(results: &HashMap<String, OwnedVariant>, fallback: &str) -> Fail {
     results
         .get(result_key::ERROR_MESSAGE)
         .and_then(|v| v.downcast_ref::<&str>().ok().map(str::to_owned))
         .unwrap_or_else(|| fallback.to_owned())
 }
 
-fn as_str(value: &OwnedValue) -> Option<String> {
+fn as_str(value: &OwnedVariant) -> Option<String> {
     value.downcast_ref::<&str>().ok().map(str::to_owned)
 }
 
@@ -60,15 +60,15 @@ pub async fn translate(
         let (source, target, segments) = (source.to_owned(), target.to_owned(), segments.clone());
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             if html {
-                options.insert("html", Value::from(true));
+                options.insert("html", Variant::from(true));
             }
             if no_pivot {
-                options.insert("allow_pivot", Value::from(false));
+                options.insert("allow_pivot", Variant::from(false));
             }
             if batch {
-                options.insert("priority", Value::from("batch"));
+                options.insert("priority", Variant::from("batch"));
             }
             proxy.translate(&source, &target, segments, options).await
         }
@@ -148,40 +148,30 @@ pub async fn translate_file(
         };
         async move {
             // Report progress on stderr while the document is translated.
-            if !json {
-                if let Some(unique) = connection.unique_name() {
-                    if let Ok(path) = dragoman_client::request_path(unique.as_str(), &token) {
-                        if let Ok(request) = Request1Proxy::builder(&connection)
-                            .path(path)?
-                            .build()
-                            .await
-                        {
-                            if let Ok(mut progress) = request.receive_progress().await {
-                                tokio::spawn(async move {
-                                    while let Some(signal) = progress.next().await {
-                                        if let Ok(args) = signal.args() {
-                                            eprint!(
-                                                "\rdragomanctl: {:3.0}%",
-                                                args.fraction * 100.0
-                                            );
-                                        }
-                                    }
-                                });
-                            }
+            if !json
+                && let Some(unique) = connection.unique_name()
+                && let Ok(path) = dragoman_client::request_path(unique.as_str(), &token)
+                && let Ok(request) = Request1Proxy::builder(&connection).path(path).build().await
+                && let Ok(mut progress) = request.receive_progress().await
+            {
+                tokio::spawn(async move {
+                    while let Some(signal) = progress.next().await {
+                        if let Ok(args) = signal.args() {
+                            eprint!("\rdragomanctl: {:3.0}%", args.fraction * 100.0);
                         }
                     }
-                }
+                });
             }
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             if html {
-                options.insert("html", Value::from(true));
+                options.insert("html", Variant::from(true));
             }
             if no_pivot {
-                options.insert("allow_pivot", Value::from(false));
+                options.insert("allow_pivot", Variant::from(false));
             }
             if !batch {
-                options.insert("priority", Value::from("interactive"));
+                options.insert("priority", Variant::from("interactive"));
             }
             proxy
                 .translate_fd(
@@ -232,7 +222,7 @@ pub async fn detect(text: &str, candidates: &[String], json: bool) -> Result<(),
     let (_connection, proxy) = connect().await?;
     let mut options = HashMap::new();
     if !candidates.is_empty() {
-        options.insert("candidates", Value::from(candidates.to_vec()));
+        options.insert("candidates", Variant::from(candidates.to_vec()));
     }
     let results = proxy
         .detect_language(text, options)
@@ -264,7 +254,7 @@ pub async fn detect(text: &str, candidates: &[String], json: bool) -> Result<(),
     Ok(())
 }
 
-fn config_value_json(value: &OwnedValue) -> serde_json::Value {
+fn config_value_json(value: &OwnedVariant) -> serde_json::Value {
     if let Ok(b) = value.downcast_ref::<bool>() {
         return b.into();
     }
@@ -281,9 +271,9 @@ pub async fn config(key: Option<&str>, value: Option<&str>, json: bool) -> Resul
     let (_connection, proxy) = connect().await?;
     if let (Some(key), Some(value)) = (key, value) {
         let parsed = match value {
-            "true" | "yes" | "on" => Value::from(true),
-            "false" | "no" | "off" => Value::from(false),
-            number => Value::from(
+            "true" | "yes" | "on" => Variant::from(true),
+            "false" | "no" | "off" => Variant::from(false),
+            number => Variant::from(
                 number
                     .parse::<u64>()
                     .map_err(|_| format!("{value:?} is neither true/false nor a number"))?,
@@ -335,9 +325,9 @@ async fn prepare(
         let (source, target) = (source.to_owned(), target.to_owned());
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             if no_pivot {
-                options.insert("allow_pivot", Value::from(false));
+                options.insert("allow_pivot", Variant::from(false));
             }
             proxy.prepare_pair(&source, &target, options).await
         }
@@ -437,7 +427,7 @@ pub async fn install(pairs: &[(String, String)], json: bool) -> Result<(), Fail>
             let (source, target) = (source.clone(), target.clone());
             async move {
                 let mut options = HashMap::new();
-                options.insert("handle_token", Value::from(token));
+                options.insert("handle_token", Variant::from(token));
                 proxy.install_pair(&source, &target, options).await
             }
         })
@@ -490,7 +480,7 @@ pub async fn update(check_only: bool, json: bool) -> Result<(), Fail> {
         let proxy = proxy.clone();
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             proxy.check_for_updates(options).await
         }
     })

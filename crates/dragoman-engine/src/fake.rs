@@ -111,10 +111,8 @@ pub fn split_sentences(text: &str) -> Vec<std::ops::Range<usize>> {
         }
         let ends = matches!(c, '.' | '!' | '?')
             && chars.peek().is_none_or(|(_, next)| next.is_whitespace());
-        if ends {
-            if let Some(begin) = start.take() {
-                sentences.push(begin..i + c.len_utf8());
-            }
+        if ends && let Some(begin) = start.take() {
+            sentences.push(begin..i + c.len_utf8());
         }
     }
     if let Some(begin) = start {

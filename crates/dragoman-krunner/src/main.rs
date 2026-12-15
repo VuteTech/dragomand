@@ -16,7 +16,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use dragoman_client::{Translator1Proxy, call_with_request, response_code, result_key};
-use zbus::zvariant::{OwnedValue, Value};
+use zbus::{OwnedVariant, Variant};
 
 pub const BUS_NAME: &str = "dev.l10n_bg.dragomand.KRunner1";
 pub const OBJECT_PATH: &str = "/dev/l10n_bg/dragomand/krunner";
@@ -32,7 +32,7 @@ type KMatch = (
     String,
     i32,
     f64,
-    HashMap<String, OwnedValue>,
+    HashMap<String, OwnedVariant>,
 );
 
 struct Runner {
@@ -42,10 +42,10 @@ struct Runner {
 
 fn simple_match(id: &str, text: String, kind: i32, relevance: f64, subtext: &str) -> KMatch {
     let mut properties = HashMap::new();
-    if !subtext.is_empty() {
-        if let Ok(value) = OwnedValue::try_from(Value::from(subtext)) {
-            properties.insert("subtext".to_owned(), value);
-        }
+    if !subtext.is_empty()
+        && let Ok(value) = OwnedVariant::try_from(Variant::from(subtext))
+    {
+        properties.insert("subtext".to_owned(), value);
     }
     (
         id.to_owned(),
@@ -104,7 +104,7 @@ impl Runner {
                 let (source, target, text) = (source.clone(), target.clone(), text.clone());
                 async move {
                     let mut options = HashMap::new();
-                    options.insert("handle_token", Value::from(token));
+                    options.insert("handle_token", Variant::from(token));
                     proxy.translate(&source, &target, vec![text], options).await
                 }
             })

@@ -34,7 +34,7 @@ Source0:        %{name}-%{version}.tar.gz
 ExclusiveArch:  x86_64 aarch64
 
 BuildRequires:  cargo
-BuildRequires:  rust >= 1.85
+BuildRequires:  rust >= 1.89
 BuildRequires:  cmake >= 3.25
 BuildRequires:  desktop-file-utils
 BuildRequires:  gcc-c++

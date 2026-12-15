@@ -3,8 +3,8 @@ Section: utils
 Priority: optional
 Maintainer: Blagovest Petrov <blagovest@petrovs.info>
 Build-Depends: debhelper-compat (= 13),
- cargo,
- rustc (>= 1.85),
+ cargo (>= 1.89),
+ rustc (>= 1.89),
  cmake (>= 3.25),
  ninja-build,
  g++,

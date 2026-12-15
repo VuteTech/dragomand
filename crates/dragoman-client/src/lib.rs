@@ -11,7 +11,7 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use zbus::zvariant::{Fd, ObjectPath, OwnedObjectPath, OwnedValue, Value};
+use zbus::{Fd, ObjectPath, OwnedObjectPath, OwnedVariant, Variant};
 
 pub mod names {
     pub const BUS_NAME: &str = "dev.l10n_bg.dragomand.Translator1";
@@ -55,14 +55,14 @@ pub mod result_key {
 pub trait Translator1 {
     /// Per pair: source, target, installed_version, available_version,
     /// origin, size, architecture (missing keys mean unknown).
-    fn list_language_pairs(&self) -> zbus::Result<Vec<HashMap<String, OwnedValue>>>;
+    fn list_language_pairs(&self) -> zbus::Result<Vec<HashMap<String, OwnedVariant>>>;
 
     /// Install if missing, then load. Options: `handle_token` (s).
     fn prepare_pair(
         &self,
         source: &str,
         target: &str,
-        options: HashMap<&str, Value<'_>>,
+        options: HashMap<&str, Variant<'_>>,
     ) -> zbus::Result<OwnedObjectPath>;
 
     /// Options: `handle_token` (s), `html` (b), `allow_pivot` (b, default
@@ -72,7 +72,7 @@ pub trait Translator1 {
         source: &str,
         target: &str,
         segments: Vec<String>,
-        options: HashMap<&str, Value<'_>>,
+        options: HashMap<&str, Variant<'_>>,
     ) -> zbus::Result<OwnedObjectPath>;
 
     /// Translate a document read from `input` into `output`, line by line.
@@ -85,7 +85,7 @@ pub trait Translator1 {
         target: &str,
         input: Fd<'_>,
         output: Fd<'_>,
-        options: HashMap<&str, Value<'_>>,
+        options: HashMap<&str, Variant<'_>>,
     ) -> zbus::Result<OwnedObjectPath>;
 
     /// Identify the language of `text`. Options: `candidates` (as).
@@ -93,15 +93,15 @@ pub trait Translator1 {
     fn detect_language(
         &self,
         text: &str,
-        options: HashMap<&str, Value<'_>>,
-    ) -> zbus::Result<HashMap<String, OwnedValue>>;
+        options: HashMap<&str, Variant<'_>>,
+    ) -> zbus::Result<HashMap<String, OwnedVariant>>;
 
     /// Install or upgrade a pair. Options: `handle_token` (s).
     fn install_pair(
         &self,
         source: &str,
         target: &str,
-        options: HashMap<&str, Value<'_>>,
+        options: HashMap<&str, Variant<'_>>,
     ) -> zbus::Result<OwnedObjectPath>;
 
     /// Remove an installed pair from the user store.
@@ -109,21 +109,23 @@ pub trait Translator1 {
 
     /// Refresh the record cache and report available updates.
     /// Options: `handle_token` (s).
-    fn check_for_updates(&self, options: HashMap<&str, Value<'_>>)
-    -> zbus::Result<OwnedObjectPath>;
+    fn check_for_updates(
+        &self,
+        options: HashMap<&str, Variant<'_>>,
+    ) -> zbus::Result<OwnedObjectPath>;
 
     /// Loaded pairs, queue length, and similar liveness data.
-    fn get_status(&self) -> zbus::Result<HashMap<String, OwnedValue>>;
+    fn get_status(&self) -> zbus::Result<HashMap<String, OwnedVariant>>;
 
     /// The daemon configuration (memory_budget_mb, keep_warm, ...).
-    fn get_config(&self) -> zbus::Result<HashMap<String, OwnedValue>>;
+    fn get_config(&self) -> zbus::Result<HashMap<String, OwnedVariant>>;
 
     /// Change configuration keys; persisted and applied at once.
-    fn set_config(&self, changes: HashMap<&str, Value<'_>>) -> zbus::Result<()>;
+    fn set_config(&self, changes: HashMap<&str, Variant<'_>>) -> zbus::Result<()>;
 
     /// The whole configuration after a change.
     #[zbus(signal)]
-    fn config_changed(&self, config: HashMap<String, OwnedValue>) -> zbus::Result<()>;
+    fn config_changed(&self, config: HashMap<String, OwnedVariant>) -> zbus::Result<()>;
 
     #[zbus(property)]
     fn version(&self) -> zbus::Result<String>;
@@ -140,7 +142,7 @@ pub trait Request1 {
     fn progress(&self, fraction: f64, stage: &str) -> zbus::Result<()>;
 
     #[zbus(signal)]
-    fn response(&self, code: u32, results: HashMap<String, OwnedValue>) -> zbus::Result<()>;
+    fn response(&self, code: u32, results: HashMap<String, OwnedVariant>) -> zbus::Result<()>;
 }
 
 static TOKEN_COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -153,7 +155,7 @@ pub fn new_handle_token() -> String {
 
 /// The request object path the service will use for `(sender, token)`:
 /// the sender unique name with `.` and `:` mapped to `_`, then the token.
-pub fn request_path(sender: &str, token: &str) -> Result<OwnedObjectPath, zbus::zvariant::Error> {
+pub fn request_path(sender: &str, token: &str) -> Result<OwnedObjectPath, zbus::Error> {
     let escaped: String = sender
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
@@ -166,7 +168,7 @@ pub fn request_path(sender: &str, token: &str) -> Result<OwnedObjectPath, zbus::
 #[derive(Debug)]
 pub struct RequestOutcome {
     pub code: u32,
-    pub results: HashMap<String, OwnedValue>,
+    pub results: HashMap<String, OwnedVariant>,
 }
 
 /// Subscribes to a request's `Response` *before* invoking `call`, then
@@ -187,7 +189,7 @@ where
     let expected = request_path(sender.as_str(), &token)?;
 
     let request = Request1Proxy::builder(connection)
-        .path(expected.clone())?
+        .path(expected.clone())
         .build()
         .await?;
     let mut responses = request.receive_response().await?;
@@ -196,7 +198,7 @@ where
     if path != expected {
         // The service disagreed about the path (unexpected); follow it.
         let request = Request1Proxy::builder(connection)
-            .path(path)?
+            .path(path)
             .build()
             .await?;
         responses = request.receive_response().await?;

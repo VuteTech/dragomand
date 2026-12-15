@@ -17,7 +17,7 @@ use dragoman_models::manifest::{Manifest, ManifestFile, SCHEMA_VERSION, now_rfc3
 use dragomand::backend::BackendKind;
 use dragomand::config::Config;
 use dragomand::{DaemonOptions, launch};
-use zbus::zvariant::OwnedValue;
+use zbus::OwnedVariant;
 
 type KMatch = (
     String,
@@ -25,7 +25,7 @@ type KMatch = (
     String,
     i32,
     f64,
-    HashMap<String, OwnedValue>,
+    HashMap<String, OwnedVariant>,
 );
 
 struct PrivateBus {
@@ -129,7 +129,6 @@ async fn krunner_matches_and_translates() {
         .unwrap();
 
     let client = zbus::connection::Builder::address(bus.address.as_str())
-        .unwrap()
         .build()
         .await
         .unwrap();
