@@ -91,6 +91,8 @@ KDevelop. В менюто „Инструменти“ се появява пр�
 [dragoman-kcm](https://github.com/VuteTech/dragoman-kcm), пакетът е
 `dragoman-kcm`.
 
+![Страницата „Офлайн превод“ в Системните настройки на KDE: памет, мрежа и инсталираните езикови модели.](images/system-settings/system-settings-integrations.png){ .screenshot }
+
 Подробности има на страницата
 [Модул за Системните настройки на KDE](system-settings.md).
 

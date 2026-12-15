@@ -124,6 +124,8 @@ is its own project,
 [dragoman-kcm](https://github.com/VuteTech/dragoman-kcm), packaged as
 `dragoman-kcm`.
 
+![The Offline Translation page in KDE System Settings: memory, network and the installed language models.](images/system-settings/system-settings-integrations.png){ .screenshot }
+
 Details are on the [KDE System Settings module](system-settings.md) page.
 
 ## Plasma widget {#plasma-widget}
