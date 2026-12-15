@@ -12,7 +12,7 @@ rust-version.workspace = true
 
 [dependencies]
 dragoman-client = { path = "../dragoman-client" }
-tokio = { workspace = true, features = ["rt", "macros", "time", "process"] }
+tokio = { workspace = true, features = ["rt", "macros", "time", "process", "io-util"] }
 zbus.workspace = true
 
 [dev-dependencies]

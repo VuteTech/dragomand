@@ -32,15 +32,7 @@ multiple-versions = "warn"
 [advisories]
 version = 2
 yanked = "deny"
-ignore = [
-    # quick-xml < 0.41 DoS-class issues (quadratic attribute checking,
-    # unbounded namespace allocation). Only reachable through zbus_xml, a
-    # dev-dependency that parses our own daemon's introspection output and
-    # our own contract file - trusted input, no exposure. Drop these when
-    # zbus_xml moves to quick-xml >= 0.41.
-    "RUSTSEC-2026-0194",
-    "RUSTSEC-2026-0195",
-]
+ignore = []
 
 [sources]
 unknown-registry = "deny"

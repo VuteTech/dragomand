@@ -20,7 +20,7 @@ use dragoman_models::manifest::{Manifest, ManifestFile, SCHEMA_VERSION, now_rfc3
 use dragomand::backend::BackendKind;
 use dragomand::config::Config;
 use dragomand::{Daemon, DaemonOptions, launch};
-use zbus::zvariant::Value;
+use zbus::Variant;
 
 struct PrivateBus {
     child: Child,
@@ -94,7 +94,7 @@ async fn translate(client: &zbus::Connection, proxy: &Translator1Proxy<'_>, src:
         let (src, trg) = (src.to_owned(), trg.to_owned());
         async move {
             let mut options = HashMap::new();
-            options.insert("handle_token", Value::from(token));
+            options.insert("handle_token", Variant::from(token));
             proxy.translate(&src, &trg, vec!["x".into()], options).await
         }
     })
@@ -144,7 +144,6 @@ async fn session(config: Config, pairs: &[&str]) -> Option<Session> {
     .await
     .unwrap();
     let client = zbus::connection::Builder::address(bus.address.as_str())
-        .unwrap()
         .build()
         .await
         .unwrap();

@@ -244,7 +244,7 @@ DRAGOMAN_ENGINE_LIB_DIR=$PWD/engine/build cargo build --release --workspace
 
 Необходими са CMake, Ninja, компилатор на C++17, обикновена реализация
 на CBLAS (препоръчва се OpenBLAS; Intel MKL нарочно не се използва) и
-Rust 1.85 или по-нов. Бележките за пакетиращите са в `docs/packaging.md`
+Rust 1.89 или по-нов. Бележките за пакетиращите са в `docs/packaging.md`
 в хранилището.
 
 Обикновеното `cargo build` отчита версия за разработка `0.0.0-dev`;

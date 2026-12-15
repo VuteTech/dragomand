@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use serde::Deserialize;
-use zbus::zvariant::{OwnedValue, Value};
+use zbus::{OwnedVariant, Variant};
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -135,15 +135,15 @@ pub enum Setting {
 }
 
 /// Any unsigned or non-negative integer D-Bus type.
-fn as_number(value: &OwnedValue) -> Option<u64> {
+fn as_number(value: &OwnedVariant) -> Option<u64> {
     match &**value {
-        Value::U8(n) => Some(u64::from(*n)),
-        Value::U16(n) => Some(u64::from(*n)),
-        Value::U32(n) => Some(u64::from(*n)),
-        Value::U64(n) => Some(*n),
-        Value::I16(n) => u64::try_from(*n).ok(),
-        Value::I32(n) => u64::try_from(*n).ok(),
-        Value::I64(n) => u64::try_from(*n).ok(),
+        Variant::U8(n) => Some(u64::from(*n)),
+        Variant::U16(n) => Some(u64::from(*n)),
+        Variant::U32(n) => Some(u64::from(*n)),
+        Variant::U64(n) => Some(*n),
+        Variant::I16(n) => u64::try_from(*n).ok(),
+        Variant::I32(n) => u64::try_from(*n).ok(),
+        Variant::I64(n) => u64::try_from(*n).ok(),
         _ => None,
     }
 }
@@ -151,8 +151,8 @@ fn as_number(value: &OwnedValue) -> Option<u64> {
 impl Config {
     /// Every key with its current value: numbers as `t` (`u` for
     /// keep_warm), switches as `b`.
-    pub fn to_values(&self) -> HashMap<String, OwnedValue> {
-        let owned = |v: Value<'static>| OwnedValue::try_from(v).expect("no fds in config");
+    pub fn to_values(&self) -> HashMap<String, OwnedVariant> {
+        let owned = |v: Variant<'static>| OwnedVariant::try_from(v).expect("no fds in config");
         HashMap::from([
             (
                 "memory_budget_mb".to_owned(),
@@ -179,7 +179,9 @@ impl Config {
     }
 
     /// Validates every change first, so a bad key or value changes nothing.
-    pub fn check(changes: &HashMap<String, OwnedValue>) -> Result<Vec<(String, Setting)>, String> {
+    pub fn check(
+        changes: &HashMap<String, OwnedVariant>,
+    ) -> Result<Vec<(String, Setting)>, String> {
         let mut checked = Vec::new();
         for (name, value) in changes {
             let key = KEYS
@@ -253,12 +255,12 @@ impl Config {
 mod tests {
     use std::collections::HashMap;
 
-    use zbus::zvariant::{OwnedValue, Value};
+    use zbus::{OwnedVariant, Variant};
 
     use super::{Config, Setting};
 
-    fn owned(v: Value<'static>) -> OwnedValue {
-        OwnedValue::try_from(v).unwrap()
+    fn owned(v: Variant<'static>) -> OwnedVariant {
+        OwnedVariant::try_from(v).unwrap()
     }
 
     #[test]

@@ -265,6 +265,7 @@ cargo build --release --locked --workspace
 
 Notes:
 
+- The Rust workspace needs Rust 1.89 or newer.
 - The release tarball contains the pinned Mozilla engine sources in
   `engine/vendor/`, so no network access is needed to build.
 - The build resolves the CBLAS interface through pkg-config (`cblas`,

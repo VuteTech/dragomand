@@ -88,17 +88,18 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace --no-default-features
 
-  # The declared minimum (rust-version in Cargo.toml) is the rustc that
-  # Debian 13 ships. Stable alone notices neither newer syntax in our code
-  # nor a dependency that needs a newer compiler than it declares.
+  # The declared minimum (rust-version in Cargo.toml) is what zbus 6
+  # needs; Debian 13 builds with its rustc-web toolchain. Stable alone
+  # notices neither newer syntax in our code nor a dependency that needs a
+  # newer compiler than it declares.
   msrv:
-    name: test (MSRV 1.85)
+    name: test (MSRV 1.89)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
-      - uses: dtolnay/rust-toolchain@1.85
+      - uses: dtolnay/rust-toolchain@1.89
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked --workspace --no-default-features
 

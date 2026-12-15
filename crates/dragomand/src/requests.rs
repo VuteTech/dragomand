@@ -20,7 +20,7 @@ use std::sync::{Arc, Mutex};
 use tokio::sync::Notify;
 use zbus::names::OwnedUniqueName;
 use zbus::object_server::SignalEmitter;
-use zbus::zvariant::{ObjectPath, OwnedObjectPath, OwnedValue};
+use zbus::{ObjectPath, OwnedObjectPath, OwnedVariant};
 
 use crate::error::{Error, Result};
 
@@ -78,7 +78,7 @@ impl RequestObject {
     pub async fn response(
         emitter: &SignalEmitter<'_>,
         code: u32,
-        results: HashMap<String, OwnedValue>,
+        results: HashMap<String, OwnedVariant>,
     ) -> zbus::Result<()>;
 }
 
@@ -152,7 +152,7 @@ pub async fn spawn_request<F>(
     work: F,
 ) -> Result<OwnedObjectPath>
 where
-    F: Future<Output = Result<HashMap<String, OwnedValue>>> + Send + 'static,
+    F: Future<Output = Result<HashMap<String, OwnedVariant>>> + Send + 'static,
 {
     if !valid_token(token) {
         return Err(Error::InvalidArgument(
@@ -168,12 +168,12 @@ where
     let object = RequestObject {
         cancel: cancel.clone(),
     };
-    let added = connection
+    let rejected = connection
         .object_server()
         .at(path.clone(), object)
         .await
         .map_err(Error::ZBus)?;
-    if !added {
+    if rejected.is_some() {
         manager.release(&sender, &path);
         return Err(Error::InvalidArgument(format!(
             "a request with token {token:?} already exists"
@@ -200,7 +200,7 @@ where
                 Err(error) => {
                     let mut results = HashMap::new();
                     if let Ok(value) =
-                        OwnedValue::try_from(zbus::zvariant::Value::from(error.to_string()))
+                        OwnedVariant::try_from(zbus::Variant::from(error.to_string()))
                     {
                         results
                             .insert(dragoman_client::result_key::ERROR_MESSAGE.to_owned(), value);
@@ -225,7 +225,7 @@ async fn emit_response(
     connection: &zbus::Connection,
     path: &OwnedObjectPath,
     code: u32,
-    results: HashMap<String, OwnedValue>,
+    results: HashMap<String, OwnedVariant>,
 ) {
     let Ok(iface) = connection
         .object_server()
@@ -266,10 +266,10 @@ pub async fn watch_disconnects(
     let mut stream = dbus.receive_name_owner_changed().await?;
     while let Some(signal) = stream.next().await {
         let Ok(args) = signal.args() else { continue };
-        if args.new_owner.is_none() {
-            if let zbus::names::BusName::Unique(old) = &args.name {
-                manager.cancel_client(&OwnedUniqueName::from(old.clone()));
-            }
+        if args.new_owner.is_none()
+            && let zbus::names::BusName::Unique(old) = &args.name
+        {
+            manager.cancel_client(&OwnedUniqueName::from(old.clone()));
         }
     }
     Ok(())

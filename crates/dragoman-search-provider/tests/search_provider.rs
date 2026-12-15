@@ -17,7 +17,7 @@ use dragoman_models::manifest::{Manifest, ManifestFile, SCHEMA_VERSION, now_rfc3
 use dragomand::backend::BackendKind;
 use dragomand::config::Config;
 use dragomand::{DaemonOptions, launch};
-use zbus::zvariant::OwnedValue;
+use zbus::OwnedVariant;
 
 struct PrivateBus {
     child: Child,
@@ -120,11 +120,10 @@ async fn search_provider_translates_and_describes() {
         .unwrap();
 
     let client = zbus::connection::Builder::address(bus.address.as_str())
-        .unwrap()
         .build()
         .await
         .unwrap();
-    let call = |method: &'static str, body: zbus::zvariant::Structure<'static>| {
+    let call = |method: &'static str, body: zbus::Structure<'static>| {
         let client = client.clone();
         async move {
             client
@@ -173,7 +172,7 @@ async fn search_provider_translates_and_describes() {
 
     // Metas carry the translation as the display name.
     let reply = call("GetResultMetas", (ids.clone(),).into()).await.unwrap();
-    let metas: Vec<HashMap<String, OwnedValue>> = reply.body().deserialize().unwrap();
+    let metas: Vec<HashMap<String, OwnedVariant>> = reply.body().deserialize().unwrap();
     assert_eq!(
         metas[0]["name"].downcast_ref::<&str>().unwrap(),
         "[model.bgen] добро"

@@ -41,7 +41,7 @@ sha2 = "0.10"
 tempfile = "3"
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "time"] }
 zbus.workspace = true
-zbus_xml = "5"
+zbus_xml = "6"
 
 [lints]
 workspace = true

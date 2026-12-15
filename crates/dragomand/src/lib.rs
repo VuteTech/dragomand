@@ -100,8 +100,8 @@ pub async fn launch(options: DaemonOptions) -> zbus::Result<Daemon> {
     ));
 
     let builder = match &options.bus_address {
-        Some(address) => zbus::connection::Builder::address(address.as_str())?,
-        None => zbus::connection::Builder::session()?,
+        Some(address) => zbus::connection::Builder::address(address.as_str()),
+        None => zbus::connection::Builder::session(),
     };
     let connection = builder
         .serve_at(
@@ -109,8 +109,8 @@ pub async fn launch(options: DaemonOptions) -> zbus::Result<Daemon> {
             Translator {
                 state: Arc::clone(&state),
             },
-        )?
-        .name(names::BUS_NAME)?
+        )
+        .name(names::BUS_NAME)
         .build()
         .await?;
 
