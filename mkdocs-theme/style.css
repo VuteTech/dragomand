@@ -728,3 +728,98 @@ main.container.with-sidebar {
 .tabbed-set > input:nth-child(10):checked ~ .tabbed-content > .tabbed-block:nth-child(10) {
   display: block;
 }
+
+/* ---- Install page: the command generator ----
+   Plain radio buttons and checkboxes; :has() shows the command lines
+   for the chosen system and packages, so the theme stays JavaScript
+   free. */
+
+.installer {
+  margin: 1rem 0 1.5rem;
+  padding: 16px 20px;
+  background: #f4f4f0;
+  border-left: 4px solid #C95736;
+  border-radius: 2px;
+}
+
+.installer-step {
+  margin: 0.8rem 0 0.4rem;
+  font-weight: 600;
+}
+
+.installer-step:first-child { margin-top: 0; }
+
+.installer-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.installer-choices input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.installer-choices label,
+.installer-fixed {
+  padding: 5px 12px;
+  border: 1px solid #ccc;
+  border-radius: 16px;
+  background: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.installer-choices label:hover { border-color: #C95736; }
+
+.installer-choices input:checked + label,
+.installer-fixed {
+  background: #C95736;
+  border-color: #C95736;
+  color: #fff;
+}
+
+.installer-fixed { cursor: default; }
+
+.installer-packages input[type="checkbox"] + label::before { content: "+ "; }
+.installer-packages input[type="checkbox"]:checked + label::before { content: "\2713  "; }
+
+.installer-choices input:focus-visible + label {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 2px;
+}
+
+.installer pre { margin-bottom: 0.5rem; }
+
+.installer-note {
+  font-size: 0.9rem;
+  margin: 0.4rem 0 0;
+}
+
+.installer .d,
+.installer .f,
+.installer .c { display: none; }
+
+.installer:has(#os-tw:checked) :is(.d-tw, .f-zypper),
+.installer:has(#os-twarm:checked) :is(.d-twarm, .f-zypper),
+.installer:has(#os-slowroll:checked) :is(.d-slowroll, .f-zypper),
+.installer:has(#os-leap:checked) :is(.d-leap, .f-zypper),
+.installer:has(#os-fedora:checked) :is(.d-fedora, .f-dnf),
+.installer:has(#os-deb13:checked) :is(.d-deb13, .f-apt),
+.installer:has(#os-debtesting:checked) :is(.d-debtesting, .f-apt),
+.installer:has(#os-debunstable:checked) :is(.d-debunstable, .f-apt),
+.installer:has(#os-ubuntu:checked) :is(.d-ubuntu, .f-apt),
+.installer:has(#os-arch:checked) :is(.d-arch, .f-pacman) {
+  display: revert;
+}
+
+.installer:has(#pk-krakoman:checked) .c-krakoman,
+.installer:has(#pk-plasmoid:checked) .c-plasmoid,
+.installer:has(#pk-kcm:checked) .c-kcm,
+.installer:has(#pk-kte:checked) .c-kte,
+.installer:has(#pk-models:checked) .c-models {
+  display: revert;
+}
