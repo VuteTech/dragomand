@@ -5,7 +5,10 @@
 name: Model compatibility
 
 # Detects Mozilla model releases the pinned engine cannot load. Runs
-# weekly and by hand; run it after every engine pin bump.
+# weekly and by hand; run it after every engine pin bump. When the weekly
+# sweep passes, the model packages on OBS are brought up to date, so new
+# and updated models reach the repositories without waiting for a
+# release.
 
 on:
   schedule:
@@ -15,6 +18,14 @@ on:
       pairs:
         description: "Pairs to check (comma-separated, or 'all')"
         default: "all"
+      publish:
+        description: "Publish the model packages to OBS after the sweep"
+        type: boolean
+        default: false
+
+env:
+  OBS_API: https://api.opensuse.org
+  OBS_PROJECT: home:blago:dragomand
 
 jobs:
   compat:
@@ -42,3 +53,36 @@ jobs:
           DRAGOMAN_COMPAT_PAIRS: ${{ inputs.pairs || 'all' }}
         run: |
           cargo test -p dragoman-models --features compat-test --test compat -- --nocapture
+
+  # Only after a full sweep passed: every model being packaged loads in the
+  # pinned engine. Shares the release workflow's concurrency group, so a
+  # release and this job never commit to OBS at the same time.
+  publish-models:
+    needs: compat
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      (github.event_name == 'schedule' || inputs.publish) &&
+      (inputs.pairs || 'all') == 'all'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    concurrency:
+      group: release-packages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      # The store commands need no engine, so skip the C++ build.
+      - name: Build dragomanctl
+        run: cargo build --release --locked -p dragomanctl --no-default-features
+
+      - name: Set up osc
+        uses: ./.github/actions/setup-osc
+        with:
+          apiurl: ${{ env.OBS_API }}
+          user: ${{ secrets.OBS_USER }}
+          password: ${{ secrets.OBS_PASSWORD }}
+
+      - name: Publish the model packages
+        run: packaging/obs/models/publish.sh target/release/dragomanctl

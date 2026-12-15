@@ -152,11 +152,9 @@ jobs:
           user: ${{ secrets.OBS_USER }}
           password: ${{ secrets.OBS_PASSWORD }}
 
+      # Each package's timestamp comes from the date in its version.
       - name: Publish the model packages
-        run: |
-          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
-          export SOURCE_DATE_EPOCH
-          packaging/obs/models/publish.sh target/release/dragomanctl
+        run: packaging/obs/models/publish.sh target/release/dragomanctl
 
   # Waits for the whole project, the daemon and the model packages alike.
   # It runs whenever CI passed, so a failed model upload does not hide the

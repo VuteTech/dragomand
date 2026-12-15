@@ -8,6 +8,7 @@ description = "D-Bus client proxies and shared types for the Dragomand translati
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
