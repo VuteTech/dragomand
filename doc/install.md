@@ -138,6 +138,77 @@ To install every language at once, install `dragomand-models-all`, a
 meta package that depends on all of them (roughly 3 GB), with the same
 package manager command as above.
 
+#### Available languages
+
+Mozilla publishes models for 57 languages, each in both directions with
+English. The model packages, as of December 2026:
+
+| Language | Package |
+|---|---|
+| Afrikaans | `dragomand-model-af` |
+| Albanian | `dragomand-model-sq` |
+| Arabic | `dragomand-model-ar` |
+| Azerbaijani | `dragomand-model-az` |
+| Basque | `dragomand-model-eu` |
+| Belarusian | `dragomand-model-be` |
+| Bengali | `dragomand-model-bn` |
+| Bosnian | `dragomand-model-bs` |
+| Bulgarian | `dragomand-model-bg` |
+| Catalan | `dragomand-model-ca` |
+| Chinese (Simplified) | `dragomand-model-zh-hans` |
+| Chinese (Traditional) | `dragomand-model-zh-hant` |
+| Croatian | `dragomand-model-hr` |
+| Czech | `dragomand-model-cs` |
+| Danish | `dragomand-model-da` |
+| Dutch | `dragomand-model-nl` |
+| Estonian | `dragomand-model-et` |
+| Finnish | `dragomand-model-fi` |
+| French | `dragomand-model-fr` |
+| Galician | `dragomand-model-gl` |
+| German | `dragomand-model-de` |
+| Greek | `dragomand-model-el` |
+| Gujarati | `dragomand-model-gu` |
+| Hebrew | `dragomand-model-he` |
+| Hindi | `dragomand-model-hi` |
+| Hungarian | `dragomand-model-hu` |
+| Icelandic | `dragomand-model-is` |
+| Indonesian | `dragomand-model-id` |
+| Italian | `dragomand-model-it` |
+| Japanese | `dragomand-model-ja` |
+| Kannada | `dragomand-model-kn` |
+| Korean | `dragomand-model-ko` |
+| Latvian | `dragomand-model-lv` |
+| Lithuanian | `dragomand-model-lt` |
+| Malay | `dragomand-model-ms` |
+| Malayalam | `dragomand-model-ml` |
+| Marathi | `dragomand-model-mr` |
+| Norwegian Bokmål | `dragomand-model-nb` |
+| Persian | `dragomand-model-fa` |
+| Polish | `dragomand-model-pl` |
+| Portuguese | `dragomand-model-pt` |
+| Romanian | `dragomand-model-ro` |
+| Russian | `dragomand-model-ru` |
+| Serbian | `dragomand-model-sr` |
+| Slovak | `dragomand-model-sk` |
+| Slovenian | `dragomand-model-sl` |
+| Spanish | `dragomand-model-es` |
+| Swedish | `dragomand-model-sv` |
+| Tagalog | `dragomand-model-tl` |
+| Tamil | `dragomand-model-ta` |
+| Telugu | `dragomand-model-te` |
+| Thai | `dragomand-model-th` |
+| Turkish | `dragomand-model-tr` |
+| Ukrainian | `dragomand-model-uk` |
+| Urdu | `dragomand-model-ur` |
+| Uyghur | `dragomand-model-ug` |
+| Vietnamese | `dragomand-model-vi` |
+
+Belarusian, Tagalog and Uyghur are new in December 2026, and Albanian
+and Azerbaijani gained their missing direction (English to Albanian,
+Azerbaijani to English). New languages appear here and in the
+repositories as Mozilla releases them; `dragomanctl pairs` lists what
+your installation can download right now.
+
 To try the first translation, see the [Quick start](quickstart.md).
 
 On Debian and Ubuntu the BLAS implementation is chosen through the

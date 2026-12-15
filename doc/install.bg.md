@@ -132,6 +132,77 @@ openSUSE Leap 16.0 има и пакети за 64-битов ARM.
 `dragomand-models-all`, мета пакет, който зависи от всички тях (около
 3 GB), със същата команда на пакетния мениджър като по-горе.
 
+#### Налични езици {#available-languages}
+
+Mozilla публикува модели за 57 езика, всеки в двете посоки с
+английския. Пакетите с модели към декември 2026 г.:
+
+| Език | Пакет |
+|---|---|
+| Азербайджански | `dragomand-model-az` |
+| Албански | `dragomand-model-sq` |
+| Арабски | `dragomand-model-ar` |
+| Африкаанс | `dragomand-model-af` |
+| Баски | `dragomand-model-eu` |
+| Беларуски | `dragomand-model-be` |
+| Бенгалски | `dragomand-model-bn` |
+| Босненски | `dragomand-model-bs` |
+| Български | `dragomand-model-bg` |
+| Виетнамски | `dragomand-model-vi` |
+| Галисийски | `dragomand-model-gl` |
+| Гръцки | `dragomand-model-el` |
+| Гуджарати | `dragomand-model-gu` |
+| Датски | `dragomand-model-da` |
+| Естонски | `dragomand-model-et` |
+| Иврит | `dragomand-model-he` |
+| Индонезийски | `dragomand-model-id` |
+| Исландски | `dragomand-model-is` |
+| Испански | `dragomand-model-es` |
+| Италиански | `dragomand-model-it` |
+| Каннада | `dragomand-model-kn` |
+| Каталонски | `dragomand-model-ca` |
+| Китайски (опростен) | `dragomand-model-zh-hans` |
+| Китайски (традиционен) | `dragomand-model-zh-hant` |
+| Корейски | `dragomand-model-ko` |
+| Латвийски | `dragomand-model-lv` |
+| Литовски | `dragomand-model-lt` |
+| Малайски | `dragomand-model-ms` |
+| Малаялам | `dragomand-model-ml` |
+| Маратхи | `dragomand-model-mr` |
+| Немски | `dragomand-model-de` |
+| Нидерландски | `dragomand-model-nl` |
+| Норвежки (букмол) | `dragomand-model-nb` |
+| Персийски | `dragomand-model-fa` |
+| Полски | `dragomand-model-pl` |
+| Португалски | `dragomand-model-pt` |
+| Румънски | `dragomand-model-ro` |
+| Руски | `dragomand-model-ru` |
+| Словашки | `dragomand-model-sk` |
+| Словенски | `dragomand-model-sl` |
+| Сръбски | `dragomand-model-sr` |
+| Тагалог | `dragomand-model-tl` |
+| Тайски | `dragomand-model-th` |
+| Тамилски | `dragomand-model-ta` |
+| Телугу | `dragomand-model-te` |
+| Турски | `dragomand-model-tr` |
+| Уйгурски | `dragomand-model-ug` |
+| Украински | `dragomand-model-uk` |
+| Унгарски | `dragomand-model-hu` |
+| Урду | `dragomand-model-ur` |
+| Фински | `dragomand-model-fi` |
+| Френски | `dragomand-model-fr` |
+| Хинди | `dragomand-model-hi` |
+| Хърватски | `dragomand-model-hr` |
+| Чешки | `dragomand-model-cs` |
+| Шведски | `dragomand-model-sv` |
+| Японски | `dragomand-model-ja` |
+
+Беларуски, тагалог и уйгурски са нови от декември 2026 г., а албанският
+и азербайджанският получиха липсващата си посока (от английски на
+албански и от азербайджански на английски). Новите езици се появяват тук
+и в хранилищата, когато Mozilla ги пусне; `dragomanctl pairs` показва
+какво може да изтегли вашата инсталация в момента.
+
 Пакетът инсталира активирания през D-Bus демон, конзолния клиент
 `dragomanctl` със завършване за обвивките и страница на ръководството,
 потребителските единици на systemd и регистрациите за KRunner и
